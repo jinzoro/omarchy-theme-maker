@@ -1,0 +1,37 @@
+# Theme Maker Sample — A dark blue theme made with Omarchy Theme Maker: soft surfaces, a clear blue accent, and every optional file enabled as a reference.
+# Palette for Omarchy. Omarchy renders every app's colors from this file;
+# a file the theme ships beside it replaces the generated one.
+mode = "dark"
+
+accent = "#7aa2f7"
+selection = "#36393f"
+muted = "#757677"
+
+background = "#141821"
+dark_background = "#0c111b"
+darker_background = "#060a14"
+lighter_background = "#1f242f"
+
+foreground = "#e7e4dc"
+dark_foreground = "#8e8e8d"
+light_foreground = "#c1bfba"
+bright_foreground = "#e9e6df"
+
+red = "#dc817a"
+yellow = "#e7d17d"
+orange = "#eba671"
+green = "#7dcd8f"
+cyan = "#5ad3d9"
+blue = "#73a7ea"
+magenta = "#d199de"
+brown = "#826051"
+
+bright_red = "#f38f88"
+bright_yellow = "#fbe387"
+bright_green = "#8ae09d"
+bright_cyan = "#62e7ed"
+bright_blue = "#80b8ff"
+bright_magenta = "#e5a8f3"
+
+# Accent used to draw app icons.
+icon_mark = "#7aa2f7"

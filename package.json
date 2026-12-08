@@ -1,0 +1,46 @@
+{
+  "name": "omarchy-theme-maker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Design, preview, validate, apply and export Omarchy themes from one visual palette.",
+  "license": "MIT",
+  "author": "jinzoro",
+  "keywords": [
+    "omarchy",
+    "theme",
+    "palette",
+    "hyprland",
+    "quickshell",
+    "nextjs"
+  ],
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 4173",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1 --port 4173",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "pretypecheck": "next typegen",
+    "typecheck": "tsc --noEmit",
+    "sample": "tsx scripts/generate-sample.ts",
+    "verify": "tsx scripts/verify-theme.ts",
+    "install:desktop": "bash scripts/install-desktop-entry.sh"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "next": "16.5.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "smol-toml": "^1.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20.9"
+  }
+}
