@@ -1,7 +1,7 @@
 "use client";
 
 import type { FontList, Project } from "@/lib/types";
-import { Slider, Toggle } from "./ui";
+import { Slider, Toggle, Textarea } from "./ui";
 
 type ChangeProject = (updater: (project: Project) => Project, label: string, coalesce?: string) => void;
 
@@ -17,6 +17,8 @@ export function StylePanel({
   const terminal = project.style.terminal;
   const shell = project.style.shell;
   const hypr = project.style.hyprland;
+  const zsh = project.style.zsh;
+  const starship = project.style.starship;
 
   const patchTerminal = (patch: Partial<typeof terminal>, label: string, coalesce?: string) =>
     onChange((current) => ({ ...current, style: { ...current.style, terminal: { ...current.style.terminal, ...patch } } }), label, coalesce);
@@ -24,6 +26,18 @@ export function StylePanel({
     onChange((current) => ({ ...current, style: { ...current.style, shell: { ...current.style.shell, ...patch } } }), label, coalesce);
   const patchHypr = (patch: Partial<typeof hypr>, label: string, coalesce?: string) =>
     onChange((current) => ({ ...current, style: { ...current.style, hyprland: { ...current.style.hyprland, ...patch } } }), label, coalesce);
+  const patchZsh = (patch: Partial<typeof zsh>, label: string, coalesce?: string) =>
+    onChange((current) => ({ ...current, style: { ...current.style, zsh: { ...current.style.zsh, ...patch } } }), label, coalesce);
+  const patchStarship = (patch: Partial<typeof starship>, label: string, coalesce?: string) =>
+    onChange((current) => ({ ...current, style: { ...current.style, starship: { ...current.style.starship, ...patch } } }), label, coalesce);
+  const patchStarshipChar = (patch: Partial<typeof starship.character>, label: string, coalesce?: string) =>
+    onChange((current) => ({ ...current, style: { ...current.style, starship: { ...current.style.starship, character: { ...current.style.starship.character, ...patch } } } }), label, coalesce);
+  const patchStarshipDir = (patch: Partial<typeof starship.directory>, label: string, coalesce?: string) =>
+    onChange((current) => ({ ...current, style: { ...current.style, starship: { ...current.style.starship, directory: { ...current.style.starship.directory, ...patch } } } }), label, coalesce);
+  const patchStarshipBranch = (patch: Partial<typeof starship.gitBranch>, label: string, coalesce?: string) =>
+    onChange((current) => ({ ...current, style: { ...current.style, starship: { ...current.style.starship, gitBranch: { ...current.style.starship.gitBranch, ...patch } } } }), label, coalesce);
+  const patchStarshipStatus = (patch: Partial<typeof starship.gitStatus>, label: string, coalesce?: string) =>
+    onChange((current) => ({ ...current, style: { ...current.style, starship: { ...current.style.starship, gitStatus: { ...current.style.starship.gitStatus, ...patch } } } }), label, coalesce);
 
   return (
     <>
@@ -317,6 +331,316 @@ export function StylePanel({
             title="Build a Neovim palette"
             description="Adds aether.nvim colors to the theme when neovim.lua is enabled."
           />
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-head">
+          <div>
+            <div className="card-title">Zsh</div>
+            <div className="card-sub">
+              Oh My Zsh, plugins, aliases, and history. Only shipped when you enable <span className="mono">zsh.toml</span>.
+            </div>
+          </div>
+          <div className="card-actions">
+            <span className={`badge ${project.files.zsh ? "ok" : ""}`}>{project.files.zsh ? "shipping" : "not shipped"}</span>
+          </div>
+        </div>
+        <div className="grid two">
+          <Toggle
+            checked={zsh.ohMyZsh}
+            onChange={(ohMyZsh) => patchZsh({ ohMyZsh }, "toggle Oh My Zsh")}
+            title="Oh My Zsh"
+            description="Enables Oh My Zsh framework with git, sudo, history, and web-search plugins."
+          />
+          <Toggle
+            checked={zsh.autosuggestions}
+            onChange={(autosuggestions) => patchZsh({ autosuggestions }, "toggle zsh-autosuggestions")}
+            title="Autosuggestions"
+            description="Fish-like autosuggestions for zsh."
+          />
+          <Toggle
+            checked={zsh.syntaxHighlighting}
+            onChange={(syntaxHighlighting) => patchZsh({ syntaxHighlighting }, "toggle zsh-syntax-highlighting")}
+            title="Syntax highlighting"
+            description="Fish-like syntax highlighting for zsh."
+          />
+          <Toggle
+            checked={zsh.completions}
+            onChange={(completions) => patchZsh({ completions }, "toggle zsh-completions")}
+            title="Completions"
+            description="Additional completion definitions for zsh."
+          />
+          <Toggle
+            checked={zsh.fzf}
+            onChange={(fzf) => patchZsh({ fzf }, "toggle fzf")}
+            title="fzf"
+            description="Fuzzy finder key bindings and completion (Ctrl-R, Ctrl-T, Alt-C)."
+          />
+          <Toggle
+            checked={zsh.zoxide}
+            onChange={(zoxide) => patchZsh({ zoxide }, "toggle zoxide")}
+            title="zoxide"
+            description="Smarter cd command that learns your habits."
+          />
+        </div>
+        <div className="grid two" style={{ marginTop: 12 }}>
+          <div className="field">
+            <span className="field-label">History file</span>
+            <input
+              className="input"
+              value={zsh.histfile}
+              placeholder="$HOME/.zsh_history"
+              spellCheck={false}
+              onChange={(event) => patchZsh({ histfile: event.target.value }, "change history file", "zsh-histfile")}
+            />
+            <span className="tiny">Leave blank for default.</span>
+          </div>
+          <div className="field">
+            <span className="field-label">History size</span>
+            <input
+              className="input"
+              type="number"
+              value={zsh.histsize}
+              min={1000}
+              max={1000000}
+              step={1000}
+              onChange={(event) => patchZsh({ histsize: Number(event.target.value) }, "change history size", "zsh-histsize")}
+            />
+          </div>
+          <div className="field">
+            <span className="field-label">Save history</span>
+            <input
+              className="input"
+              type="number"
+              value={zsh.savehist}
+              min={1000}
+              max={1000000}
+              step={1000}
+              onChange={(event) => patchZsh({ savehist: Number(event.target.value) }, "change save history", "zsh-savehist")}
+            />
+          </div>
+        </div>
+        <div className="field" style={{ marginTop: 12 }}>
+          <span className="field-label">Custom aliases</span>
+          <Textarea
+            value={zsh.customAliases}
+            placeholder="# alias ll='ls -la'\n# alias gs='git status'"
+            rows={4}
+            onChange={(event) => patchZsh({ customAliases: event.target.value }, "change custom aliases", "zsh-aliases")}
+          />
+          <span className="tiny">One alias per line. These are appended to the generated zsh.toml.</span>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-head">
+          <div>
+            <div className="card-title">Starship Prompt</div>
+            <div className="card-sub">
+              Prompt format, character, directory, git branch, and status styling. Uses theme colors. Only shipped when you enable <span className="mono">starship.toml</span>.
+            </div>
+          </div>
+          <div className="card-actions">
+            <span className={`badge ${project.files.starship ? "ok" : ""}`}>{project.files.starship ? "shipping" : "not shipped"}</span>
+          </div>
+        </div>
+        <div className="grid two">
+          <div className="field">
+            <span className="field-label">Format</span>
+            <input
+              className="input mono"
+              value={starship.format}
+              spellCheck={false}
+              onChange={(event) => patchStarship({ format: event.target.value }, "change starship format", "starship-format")}
+            />
+            <span className="tiny">Starship format string. Available: $directory, $git_branch, $git_status, $character, $cmd_duration, etc.</span>
+          </div>
+          <div className="field">
+            <span className="field-label">Command timeout (ms)</span>
+            <input
+              className="input"
+              type="number"
+              value={starship.commandTimeout}
+              min={10}
+              max={10000}
+              step={10}
+              onChange={(event) => patchStarship({ commandTimeout: Number(event.target.value) }, "change command timeout", "starship-timeout")}
+            />
+          </div>
+          <Toggle
+            checked={starship.addNewline}
+            onChange={(addNewline) => patchStarship({ addNewline }, "toggle add newline")}
+            title="Add newline"
+            description="Add a blank line before the prompt."
+          />
+        </div>
+        <div className="grid three" style={{ marginTop: 12 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div className="card-title" style={{ fontSize: 13, fontWeight: 600 }}>Character</div>
+            <div className="field">
+              <span className="field-label">Success</span>
+              <input
+                className="input mono"
+                value={starship.character.successSymbol}
+                onChange={(event) => patchStarshipChar({ successSymbol: event.target.value }, "change success symbol", "starship-char-success")}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">Error</span>
+              <input
+                className="input mono"
+                value={starship.character.errorSymbol}
+                onChange={(event) => patchStarshipChar({ errorSymbol: event.target.value }, "change error symbol", "starship-char-error")}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">Vicmd</span>
+              <input
+                className="input mono"
+                value={starship.character.vicmdSymbol}
+                onChange={(event) => patchStarshipChar({ vicmdSymbol: event.target.value }, "change vicmd symbol", "starship-char-vicmd")}
+              />
+            </div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div className="card-title" style={{ fontSize: 13, fontWeight: 600 }}>Directory</div>
+            <Slider
+              label="Truncation length"
+              value={starship.directory.truncationLength}
+              min={0}
+              max={20}
+              onChange={(value) => patchStarshipDir({ truncationLength: value }, "change truncation length", "starship-dir-trunc")}
+            />
+            <div className="field">
+              <span className="field-label">Truncation symbol</span>
+              <input
+                className="input mono"
+                value={starship.directory.truncationSymbol}
+                onChange={(event) => patchStarshipDir({ truncationSymbol: event.target.value }, "change truncation symbol", "starship-dir-sym")}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">Repo root style</span>
+              <input
+                className="input mono"
+                value={starship.directory.repoRootStyle}
+                onChange={(event) => patchStarshipDir({ repoRootStyle: event.target.value }, "change repo root style", "starship-dir-repo-style")}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">Repo root format</span>
+              <input
+                className="input mono"
+                value={starship.directory.repoRootFormat}
+                onChange={(event) => patchStarshipDir({ repoRootFormat: event.target.value }, "change repo root format", "starship-dir-repo-fmt")}
+              />
+            </div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div className="card-title" style={{ fontSize: 13, fontWeight: 600 }}>Git Branch</div>
+            <div className="field">
+              <span className="field-label">Format</span>
+              <input
+                className="input mono"
+                value={starship.gitBranch.format}
+                onChange={(event) => patchStarshipBranch({ format: event.target.value }, "change git branch format", "starship-branch-fmt")}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">Style</span>
+              <input
+                className="input mono"
+                value={starship.gitBranch.style}
+                onChange={(event) => patchStarshipBranch({ style: event.target.value }, "change git branch style", "starship-branch-style")}
+              />
+            </div>
+          </div>
+        </div>
+        <div className="grid three" style={{ marginTop: 12 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div className="card-title" style={{ fontSize: 13, fontWeight: 600 }}>Git Status</div>
+            <div className="field">
+              <span className="field-label">Format</span>
+              <input
+                className="input mono"
+                value={starship.gitStatus.format}
+                onChange={(event) => patchStarshipStatus({ format: event.target.value }, "change git status format", "starship-status-fmt")}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">Style</span>
+              <input
+                className="input mono"
+                value={starship.gitStatus.style}
+                onChange={(event) => patchStarshipStatus({ style: event.target.value }, "change git status style", "starship-status-style")}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">Ahead</span>
+              <input
+                className="input mono"
+                value={starship.gitStatus.ahead}
+                onChange={(event) => patchStarshipStatus({ ahead: event.target.value }, "change ahead symbol", "starship-status-ahead")}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">Diverged</span>
+              <input
+                className="input mono"
+                value={starship.gitStatus.diverged}
+                onChange={(event) => patchStarshipStatus({ diverged: event.target.value }, "change diverged symbol", "starship-status-diverged")}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">Behind</span>
+              <input
+                className="input mono"
+                value={starship.gitStatus.behind}
+                onChange={(event) => patchStarshipStatus({ behind: event.target.value }, "change behind symbol", "starship-status-behind")}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">Conflicted</span>
+              <input
+                className="input mono"
+                value={starship.gitStatus.conflicted}
+                onChange={(event) => patchStarshipStatus({ conflicted: event.target.value }, "change conflicted symbol", "starship-status-conflicted")}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">Up to date</span>
+              <input
+                className="input mono"
+                value={starship.gitStatus.upToDate}
+                onChange={(event) => patchStarshipStatus({ upToDate: event.target.value }, "change up to date symbol", "starship-status-uptodate")}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">Untracked</span>
+              <input
+                className="input mono"
+                value={starship.gitStatus.untracked}
+                onChange={(event) => patchStarshipStatus({ untracked: event.target.value }, "change untracked symbol", "starship-status-untracked")}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">Modified</span>
+              <input
+                className="input mono"
+                value={starship.gitStatus.modified}
+                onChange={(event) => patchStarshipStatus({ modified: event.target.value }, "change modified symbol", "starship-status-modified")}
+              />
+            </div>
+            <div className="field">
+              <span className="field-label">Staged</span>
+              <input
+                className="input mono"
+                value={starship.gitStatus.staged}
+                onChange={(event) => patchStarshipStatus({ staged: event.target.value }, "change staged symbol", "starship-status-staged")}
+              />
+            </div>
+          </div>
         </div>
       </div>
     </>

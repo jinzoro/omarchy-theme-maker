@@ -541,6 +541,175 @@ export function keyboardRgb(project: Project): string {
   return `${strip(project.palette.accent)}\n`;
 }
 
+export function zshToml(project: Project): string {
+  const p = project.palette;
+  const z = project.style.zsh;
+  const histfile = z.histfile || "$HOME/.zsh_history";
+  
+  let aliases = "";
+  if (z.customAliases.trim()) {
+    aliases = `
+# Custom aliases
+${z.customAliases.trim()}
+`;
+  }
+
+  const ohMyZsh = z.ohMyZsh ? `
+# Oh My Zsh
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME=""
+
+plugins=(
+    git
+    sudo
+    history
+    web-search
+)
+
+if [[ -f "$ZSH/oh-my-zsh.sh" ]]; then
+    source "$ZSH/oh-my-zsh.sh"
+else
+    autoload -Uz compinit && compinit
+fi
+` : `
+# Oh My Zsh (disabled)
+autoload -Uz compinit && compinit
+`;
+
+  const plugins = `
+# Extra plugins
+${z.autosuggestions ? '[[ -r /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh' : '# zsh-autosuggestions disabled'}
+${z.syntaxHighlighting ? '[[ -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh' : '# zsh-syntax-highlighting disabled'}
+`;
+
+  const completions = z.completions ? `
+# Completions
+[[ -d /usr/share/zsh/site-functions ]] && fpath=(/usr/share/zsh/site-functions $fpath)
+[[ -d /usr/share/zsh/plugins/zsh-completions/src ]] && fpath=(/usr/share/zsh/plugins/zsh-completions/src $fpath)
+` : '# Completions disabled';
+
+  const fzf = z.fzf ? `
+# fzf
+if command -v fzf >/dev/null 2>&1; then
+    export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border=rounded --info=inline --color=fg:7,bg:0,hl:5,fg+:15,bg+:8,hl+:13,info:2,prompt:6,pointer:5,marker:3,spinner:6,header:4,border:8'
+    export FZF_CTRL_T_OPTS='--preview "bat --color=always --line-range=:200 {}" --preview-window=right:60%'
+    export FZF_CTRL_R_OPTS='--preview "echo {}" --preview-window=up:3:wrap'
+    export FZF_ALT_C_OPTS='--preview "eza --tree --level=2 --icons {} 2>/dev/null"'
+    if fzf --zsh >/dev/null 2>&1; then
+        source <(fzf --zsh)
+    else
+        [[ -f /usr/share/fzf/shell/key-bindings.zsh ]] && source /usr/share/fzf/shell/key-bindings.zsh
+        [[ -f /usr/share/fzf/shell/completion.zsh ]] && source /usr/share/fzf/shell/completion.zsh
+    fi
+fi
+` : '# fzf disabled';
+
+  const zoxide = z.zoxide ? `
+# zoxide
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
+` : '# zoxide disabled';
+
+  const history = `
+# History
+HISTFILE="${histfile}"
+HISTSIZE=${z.histsize}
+SAVEHIST=${z.savehist}
+setopt HIST_IGNORE_DUPS HIST_IGNORE_SPACE SHARE_HISTORY
+       HIST_REDUCE_BLANKS HIST_SAVE_NO_DUPS HIST_VERIFY
+`;
+
+  return `${header(project, "Zsh configuration with Oh My Zsh, plugins, and settings.")}${ohMyZsh}${plugins}${completions}${fzf}${zoxide}${history}${aliases}`;
+}
+
+export function starshipToml(project: Project): string {
+  const p = project.palette;
+  const s = project.style.starship;
+  
+  // Use theme colors for starship styling
+  const accent = p.accent;
+  const foreground = p.foreground;
+  const muted = p.muted;
+  const green = p.green;
+  const red = p.red;
+  const yellow = p.yellow;
+  const blue = p.blue;
+  const cyan = p.cyan;
+  const magenta = p.magenta;
+
+  return `${header(project, "Starship prompt configuration using theme colors.")}
+add_newline = ${s.addNewline}
+command_timeout = ${s.commandTimeout}
+format = "${s.format}"
+
+[character]
+success_symbol = "${s.character.successSymbol}"
+error_symbol = "${s.character.errorSymbol}"
+vicmd_symbol = "${s.character.vicmdSymbol}"
+
+[directory]
+truncation_length = ${s.directory.truncationLength}
+truncation_symbol = "${s.directory.truncationSymbol}"
+repo_root_style = "${s.directory.repoRootStyle}"
+repo_root_format = "${s.directory.repoRootFormat}"
+
+[git_branch]
+format = "${s.gitBranch.format}"
+style = "${s.gitBranch.style}"
+
+[git_status]
+format = "${s.gitStatus.format}"
+style = "${s.gitStatus.style}"
+ahead = "${s.gitStatus.ahead}"
+diverged = "${s.gitStatus.diverged}"
+behind = "${s.gitStatus.behind}"
+conflicted = "${s.gitStatus.conflicted}"
+up_to_date = "${s.gitStatus.upToDate}"
+untracked = "${s.gitStatus.untracked}"
+modified = "${s.gitStatus.modified}"
+staged = "${s.gitStatus.staged}"
+
+# Theme colors for other modules
+[cmd_duration]
+style = "bold ${muted}"
+format = "took [$duration]($style) "
+
+[line_break]
+disabled = false
+
+[package]
+symbol = "📦 "
+style = "bold ${blue}"
+
+[nodejs]
+symbol = "⬢ "
+style = "bold ${green}"
+
+[python]
+symbol = "🐍 "
+style = "bold ${yellow}"
+
+[rust]
+symbol = "🦀 "
+style = "bold ${red}"
+
+[golang]
+symbol = "🐹 "
+style = "bold ${cyan}"
+
+[docker_context]
+symbol = "🐳 "
+style = "bold ${blue}"
+
+[aws]
+symbol = "☁️ "
+style = "bold ${yellow}"
+
+[kubernetes]
+symbol = "⎈ "
+style = "bold ${magenta}"
+`;
+}
+
 /** All text files the project's toggles ask for. `colors.toml` is always included. */
 export function generateThemeFiles(project: Project): GeneratedFile[] {
   const files: GeneratedFile[] = [
@@ -562,6 +731,8 @@ export function generateThemeFiles(project: Project): GeneratedFile[] {
   if (toggle("neovim")) files.push({ path: "neovim.lua", content: neovimLua(project), kind: "lua" });
   if (toggle("keyboard")) files.push({ path: "keyboard.rgb", content: keyboardRgb(project), kind: "text" });
   if (toggle("lightModeMarker")) files.push({ path: "light.mode", content: "", kind: "text" });
+  if (toggle("zsh")) files.push({ path: "zsh.toml", content: zshToml(project), kind: "toml" });
+  if (toggle("starship")) files.push({ path: "starship.toml", content: starshipToml(project), kind: "toml" });
   return files;
 }
 

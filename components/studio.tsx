@@ -5,10 +5,11 @@ import { api, download, fetchState, themeFileUrl } from "@/lib/client-api";
 import type { ApplyResponse, BackupEntry, DraftEntry } from "@/lib/client-types";
 import { paletteFromSeed } from "@/lib/palette-ops";
 import { createProject, displayNameFor } from "@/lib/project";
+import { randomizeTheme } from "@/lib/randomize";
 import type { Mode, OmarchyInfo, Project, ThemeSummary, ValidationReport } from "@/lib/types";
 import { AppsPanel } from "./apps-panel";
 import { Inspector } from "./inspector";
-import { BackupsModal, ImportModal, ManageModal, NewThemeModal, OpenThemeModal, PngModal } from "./modals";
+import { BackupsModal, ImportModal, ManageModal, NewThemeModal, OpenThemeModal, PngModal, RandomizeModal } from "./modals";
 import { PalettePanel } from "./palette-panel";
 import { PreviewPanel, type PreviewView } from "./preview-panel";
 import { Rail } from "./rail";
@@ -56,6 +57,7 @@ export default function Studio() {
   const [showManage, setShowManage] = useState(false);
   const [showBackups, setShowBackups] = useState(false);
   const [showPng, setShowPng] = useState(false);
+  const [showRandomize, setShowRandomize] = useState(false);
 
   const toastSeq = useRef(0);
   const validationSeq = useRef(0);
@@ -318,6 +320,39 @@ export default function Studio() {
       setApplying(false);
     }
   }, [applying, refreshState, toast]);
+
+  const randomize = useCallback(() => {
+    if (saving || applying) return;
+    setShowRandomize(true);
+  }, [saving, applying]);
+
+  const doRandomize = useCallback(
+    (options: {
+      palette: boolean;
+      terminal: boolean;
+      shell: boolean;
+      hyprland: boolean;
+      zsh: boolean;
+      starship: boolean;
+      files: boolean;
+      neovim: boolean;
+    }) => {
+      try {
+        const seed = Date.now() + Math.floor(Math.random() * 10000);
+        const randomized = randomizeTheme(project, { seed, ...options, vscode: false });
+        reset(randomized);
+        setDirty(true);
+        setBackgrounds([]);
+        setSelectedWallpaper(null);
+        setTab("palette");
+        setView("desktop");
+        toast(`Randomized theme: ${randomized.displayName}`, "ok");
+      } catch (error) {
+        toast(error instanceof Error ? error.message : "Could not randomize theme.", "error");
+      }
+    },
+    [project, reset, toast]
+  );
 
   const renderPng = useCallback(async () => {
     setRendering(true);
@@ -616,6 +651,16 @@ export default function Studio() {
           >
             ↷
           </button>
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={randomize}
+            disabled={saving || applying}
+            title="Randomize the entire theme (palette, terminal, shell, Hyprland, Zsh, Starship)"
+            style={{ background: "linear-gradient(180deg, color-mix(in srgb, var(--accent-2) 88%, white 4%), var(--accent-2))", borderColor: "color-mix(in srgb, var(--accent-2) 70%, black)", color: "#0a0b0d", fontWeight: 700 }}
+          >
+            🎲 Randomize
+          </button>
           <button type="button" className="btn ghost" onClick={() => setShowManage(true)}>
             Manage
           </button>
@@ -791,6 +836,14 @@ export default function Studio() {
       ) : null}
 
       {showPng && png ? <PngModal png={png} name={project.name} onClose={() => setShowPng(false)} /> : null}
+
+      {showRandomize ? (
+        <RandomizeModal
+          project={project}
+          onClose={() => setShowRandomize(false)}
+          onRandomize={doRandomize}
+        />
+      ) : null}
 
       <div className="toasts">
         {toasts.map((entry) => (

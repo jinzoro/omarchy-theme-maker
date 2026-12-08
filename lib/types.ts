@@ -19,6 +19,69 @@ export interface ShellStyle {
   borderWidth: number;
 }
 
+export interface ZshStyle {
+  /** Enable Oh My Zsh (adds git, sudo, history, web-search plugins). */
+  ohMyZsh: boolean;
+  /** Enable zsh-autosuggestions plugin. */
+  autosuggestions: boolean;
+  /** Enable zsh-syntax-highlighting plugin. */
+  syntaxHighlighting: boolean;
+  /** Enable zsh-completions. */
+  completions: boolean;
+  /** Enable fzf key bindings and completion. */
+  fzf: boolean;
+  /** Enable zoxide (smarter cd). */
+  zoxide: boolean;
+  /** Custom aliases to include. */
+  customAliases: string;
+  /** History file path (empty = default). */
+  histfile: string;
+  /** History size. */
+  histsize: number;
+  /** Save history size. */
+  savehist: number;
+}
+
+export interface StarshipStyle {
+  /** Starship prompt format string. */
+  format: string;
+  /** Add a blank line before the prompt. */
+  addNewline: boolean;
+  /** Command timeout in ms. */
+  commandTimeout: number;
+  /** Character module settings. */
+  character: {
+    successSymbol: string;
+    errorSymbol: string;
+    vicmdSymbol: string;
+  };
+  /** Directory module settings. */
+  directory: {
+    truncationLength: number;
+    truncationSymbol: string;
+    repoRootStyle: string;
+    repoRootFormat: string;
+  };
+  /** Git branch module settings. */
+  gitBranch: {
+    format: string;
+    style: string;
+  };
+  /** Git status module settings. */
+  gitStatus: {
+    format: string;
+    style: string;
+    ahead: string;
+    diverged: string;
+    behind: string;
+    conflicted: string;
+    upToDate: string;
+    untracked: string;
+    modified: string;
+    staged: string;
+  };
+}
+
 export interface HyprStyle {
   borderSize: number;
   activeGradientAngle: number;
@@ -45,6 +108,10 @@ export interface StyleSettings {
   vscodeExtension: string;
   /** Generate a standalone Neovim palette spec (aether.nvim) or leave Neovim alone. */
   neovim: boolean;
+  /** Zsh configuration settings. */
+  zsh: ZshStyle;
+  /** Starship prompt configuration settings. */
+  starship: StarshipStyle;
 }
 
 export type FileToggleKey =
@@ -61,7 +128,9 @@ export type FileToggleKey =
   | "vscode"
   | "neovim"
   | "keyboard"
-  | "lightModeMarker";
+  | "lightModeMarker"
+  | "zsh"
+  | "starship";
 
 export type FileToggles = Record<FileToggleKey, boolean>;
 
@@ -175,6 +244,22 @@ export const FILE_TOGGLES: FileToggleInfo[] = [
     label: "Legacy light marker (light.mode)",
     description:
       "Only needed by older Omarchy releases. Current releases read mode from colors.toml.",
+    recommended: false,
+  },
+  {
+    key: "zsh",
+    path: "zsh.toml",
+    label: "Zsh (zsh.toml)",
+    description:
+      "Oh My Zsh, plugins (autosuggestions, syntax highlighting, completions, fzf, zoxide), aliases, and history settings.",
+    recommended: false,
+  },
+  {
+    key: "starship",
+    path: "starship.toml",
+    label: "Starship (starship.toml)",
+    description:
+      "Prompt format, character, directory, git branch, and git status styling using theme colors.",
     recommended: false,
   },
 ];

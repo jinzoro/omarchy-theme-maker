@@ -122,6 +122,31 @@ export function Segmented<T extends string>({
   );
 }
 
+export function Textarea({
+  value,
+  onChange,
+  placeholder,
+  rows = 4,
+  className = "",
+}: {
+  value: string;
+  onChange: (event: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  placeholder?: string;
+  rows?: number;
+  className?: string;
+}) {
+  return (
+    <textarea
+      className={`textarea ${className}`}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      rows={rows}
+      spellCheck={false}
+    />
+  );
+}
+
 export function Toggle({
   checked,
   onChange,

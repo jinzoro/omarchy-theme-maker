@@ -6,6 +6,8 @@ import type {
   Mode,
   Project,
   StyleSettings,
+  ZshStyle,
+  StarshipStyle,
 } from "./types";
 import { FILE_TOGGLES } from "./types";
 
@@ -42,6 +44,50 @@ export function defaultStyle(): StyleSettings {
     },
     vscodeExtension: "",
     neovim: true,
+    zsh: {
+      ohMyZsh: true,
+      autosuggestions: true,
+      syntaxHighlighting: true,
+      completions: true,
+      fzf: true,
+      zoxide: true,
+      customAliases: "",
+      histfile: "",
+      histsize: 50000,
+      savehist: 50000,
+    },
+    starship: {
+      format: "[$directory$git_branch$git_status]($style)$character",
+      addNewline: true,
+      commandTimeout: 200,
+      character: {
+        successSymbol: "[❯](bold cyan)",
+        errorSymbol: "[✗](bold cyan)",
+        vicmdSymbol: "[❮](bold cyan)",
+      },
+      directory: {
+        truncationLength: 2,
+        truncationSymbol: "…/",
+        repoRootStyle: "bold cyan",
+        repoRootFormat: "[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) ",
+      },
+      gitBranch: {
+        format: "[$branch]($style) ",
+        style: "italic cyan",
+      },
+      gitStatus: {
+        format: "[$all_status]($style)",
+        style: "cyan",
+        ahead: "⇡${count} ",
+        diverged: "⇕⇡${ahead_count}⇣${behind_count} ",
+        behind: "⇣${count} ",
+        conflicted: " ",
+        upToDate: " ",
+        untracked: "? ",
+        modified: " ",
+        staged: "",
+      },
+    },
   };
 }
 
@@ -101,6 +147,71 @@ const bool = (value: unknown, fallback: boolean): boolean =>
 const str = (value: unknown, fallback: string, max = 200): string =>
   typeof value === "string" ? value.slice(0, max) : fallback;
 
+const zshStyleDefaults = defaultStyle().zsh;
+const starshipStyleDefaults = defaultStyle().starship;
+
+function normalizeZshStyle(input: unknown): ZshStyle {
+  const base = zshStyleDefaults;
+  if (!input || typeof input !== "object") return base;
+  const obj = input as Record<string, unknown>;
+  return {
+    ohMyZsh: bool(obj.ohMyZsh, base.ohMyZsh),
+    autosuggestions: bool(obj.autosuggestions, base.autosuggestions),
+    syntaxHighlighting: bool(obj.syntaxHighlighting, base.syntaxHighlighting),
+    completions: bool(obj.completions, base.completions),
+    fzf: bool(obj.fzf, base.fzf),
+    zoxide: bool(obj.zoxide, base.zoxide),
+    customAliases: str(obj.customAliases, base.customAliases, 5000),
+    histfile: str(obj.histfile, base.histfile, 200),
+    histsize: clampNumber(obj.histsize, 1000, 1000000, base.histsize),
+    savehist: clampNumber(obj.savehist, 1000, 1000000, base.savehist),
+  };
+}
+
+function normalizeStarshipStyle(input: unknown): StarshipStyle {
+  const base = starshipStyleDefaults;
+  if (!input || typeof input !== "object") return base;
+  const obj = input as Record<string, unknown>;
+  
+  const character = (obj.character ?? {}) as Record<string, unknown>;
+  const directory = (obj.directory ?? {}) as Record<string, unknown>;
+  const gitBranch = (obj.gitBranch ?? {}) as Record<string, unknown>;
+  const gitStatus = (obj.gitStatus ?? {}) as Record<string, unknown>;
+
+  return {
+    format: str(obj.format, base.format, 500),
+    addNewline: bool(obj.addNewline, base.addNewline),
+    commandTimeout: clampNumber(obj.commandTimeout, 10, 10000, base.commandTimeout),
+    character: {
+      successSymbol: str(character.successSymbol, base.character.successSymbol, 100),
+      errorSymbol: str(character.errorSymbol, base.character.errorSymbol, 100),
+      vicmdSymbol: str(character.vicmdSymbol, base.character.vicmdSymbol, 100),
+    },
+    directory: {
+      truncationLength: clampNumber(directory.truncationLength, 0, 20, base.directory.truncationLength),
+      truncationSymbol: str(directory.truncationSymbol, base.directory.truncationSymbol, 20),
+      repoRootStyle: str(directory.repoRootStyle, base.directory.repoRootStyle, 100),
+      repoRootFormat: str(directory.repoRootFormat, base.directory.repoRootFormat, 500),
+    },
+    gitBranch: {
+      format: str(gitBranch.format, base.gitBranch.format, 200),
+      style: str(gitBranch.style, base.gitBranch.style, 100),
+    },
+    gitStatus: {
+      format: str(gitStatus.format, base.gitStatus.format, 200),
+      style: str(gitStatus.style, base.gitStatus.style, 100),
+      ahead: str(gitStatus.ahead, base.gitStatus.ahead, 50),
+      diverged: str(gitStatus.diverged, base.gitStatus.diverged, 50),
+      behind: str(gitStatus.behind, base.gitStatus.behind, 50),
+      conflicted: str(gitStatus.conflicted, base.gitStatus.conflicted, 50),
+      upToDate: str(gitStatus.upToDate, base.gitStatus.upToDate, 50),
+      untracked: str(gitStatus.untracked, base.gitStatus.untracked, 50),
+      modified: str(gitStatus.modified, base.gitStatus.modified, 50),
+      staged: str(gitStatus.staged, base.gitStatus.staged, 50),
+    },
+  };
+}
+
 /** Clamp and fill a project read from disk, a draft or the browser. */
 export function normalizeProject(raw: unknown): Project {
   const base = createProject();
@@ -120,6 +231,9 @@ export function normalizeProject(raw: unknown): Project {
       files[key] = bool((candidate.files as Record<string, unknown>)[key], base.files[key]);
     }
   }
+
+  const zshIn = (styleIn.zsh ?? {}) as Partial<StyleSettings["zsh"]>;
+  const starshipIn = (styleIn.starship ?? {}) as Partial<StyleSettings["starship"]>;
 
   const project: Project = {
     schemaVersion: 1,
@@ -158,6 +272,8 @@ export function normalizeProject(raw: unknown): Project {
       },
       vscodeExtension: str(styleIn.vscodeExtension, "", 160).replace(/[^a-zA-Z0-9._-]/g, ""),
       neovim: bool(styleIn.neovim, true),
+      zsh: normalizeZshStyle(zshIn),
+      starship: normalizeStarshipStyle(starshipIn),
     },
     files,
   };

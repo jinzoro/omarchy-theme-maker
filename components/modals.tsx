@@ -4,8 +4,9 @@ import { useRef, useState } from "react";
 import { fileToBase64 } from "@/lib/client-api";
 import type { BackupEntry } from "@/lib/client-types";
 import { SEED_PRESETS, paletteFromSeed } from "@/lib/palette-ops";
+import { randomizeTheme } from "@/lib/randomize";
 import type { Mode, Project, ThemeSummary } from "@/lib/types";
-import { Modal } from "./ui";
+import { Modal, Toggle } from "./ui";
 
 export function NewThemeModal({
   taken,
@@ -430,6 +431,127 @@ export function PngModal({ png, name, onClose }: { png: string; name: string; on
       }
     >
       <img src={`data:image/png;base64,${png}`} alt={`${name} preview`} style={{ width: "100%", borderRadius: 10, display: "block" }} />
+    </Modal>
+  );
+}
+
+interface RandomizeOptions {
+  palette: boolean;
+  terminal: boolean;
+  shell: boolean;
+  hyprland: boolean;
+  zsh: boolean;
+  starship: boolean;
+  files: boolean;
+  neovim: boolean;
+}
+
+export function RandomizeModal({
+  project,
+  onClose,
+  onRandomize,
+}: {
+  project: Project;
+  onClose: () => void;
+  onRandomize: (options: RandomizeOptions) => void;
+}) {
+  const [options, setOptions] = useState<RandomizeOptions>({
+    palette: true,
+    terminal: true,
+    shell: true,
+    hyprland: true,
+    zsh: true,
+    starship: true,
+    files: false,
+    neovim: true,
+  });
+
+  const setOption = <K extends keyof RandomizeOptions>(key: K, value: boolean) => {
+    setOptions((prev) => ({ ...prev, [key]: value }));
+  };
+
+  return (
+    <Modal
+      title="Randomize Theme"
+      subtitle="Generate a completely new theme with a cohesive color palette and matching style settings. Choose what to randomize."
+      onClose={onClose}
+      wide
+      footer={
+        <>
+          <button type="button" className="btn ghost" onClick={onClose}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="btn primary"
+            style={{ background: "linear-gradient(180deg, color-mix(in srgb, var(--accent-2) 88%, white 4%), var(--accent-2))", borderColor: "color-mix(in srgb, var(--accent-2) 70%, black)", color: "#0a0b0d", fontWeight: 700 }}
+            onClick={() => {
+              onRandomize(options);
+              onClose();
+            }}
+          >
+            🎲 Randomize
+          </button>
+        </>
+      }
+    >
+      <div className="grid two" style={{ marginBottom: 14 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <Toggle
+            checked={options.palette}
+            onChange={(v) => setOption("palette", v)}
+            title="Color Palette"
+            description="Generate a new cohesive color scheme from curated presets (background, foreground, accent, ANSI colors)."
+          />
+          <Toggle
+            checked={options.terminal}
+            onChange={(v) => setOption("terminal", v)}
+            title="Terminal Style"
+            description="Random font family, size, and window opacity for Alacritty, Kitty, Ghostty, and foot."
+          />
+          <Toggle
+            checked={options.shell}
+            onChange={(v) => setOption("shell", v)}
+            title="Shell Style"
+            description="Random bar height, font base size, spacing scale, and control border width."
+          />
+          <Toggle
+            checked={options.hyprland}
+            onChange={(v) => setOption("hyprland", v)}
+            title="Hyprland Style"
+            description="Random borders, gaps, rounding, blur, shadows, dimming, and window opacity."
+          />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <Toggle
+            checked={options.zsh}
+            onChange={(v) => setOption("zsh", v)}
+            title="Zsh Configuration"
+            description="Random Oh My Zsh, plugins (autosuggestions, syntax highlighting, fzf, zoxide), history settings."
+          />
+          <Toggle
+            checked={options.starship}
+            onChange={(v) => setOption("starship", v)}
+            title="Starship Prompt"
+            description="Random prompt format, character symbols, directory truncation, git branch and status styling."
+          />
+          <Toggle
+            checked={options.neovim}
+            onChange={(v) => setOption("neovim", v)}
+            title="Neovim Palette"
+            description="Generate aether.nvim colors from the palette (toggle on/off)."
+          />
+          <Toggle
+            checked={options.files}
+            onChange={(v) => setOption("files", v)}
+            title="File Toggles"
+            description="Randomly enable/disable which generated files the theme ships (colors.toml and preview always on)."
+          />
+        </div>
+      </div>
+      <div className="hint">
+        The randomization uses curated color presets that guarantee good contrast and aesthetic cohesion. Each run produces a unique but harmonious theme.
+      </div>
     </Modal>
   );
 }

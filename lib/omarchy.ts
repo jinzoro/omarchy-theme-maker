@@ -64,6 +64,8 @@ const GENERATED_PATHS = new Set([
   "keyboard.rgb",
   "light.mode",
   "preview.png",
+  "zsh.toml",
+  "starship.toml",
 ]);
 
 function envHome(): string {
@@ -346,6 +348,79 @@ function readStyleFromFiles(project: Project, files: Record<string, string | nul
     const size = /^font_size\s+([0-9.]+)/m.exec(kitty);
     if (size) next.style.terminal.fontSize = Number(size[1]);
   }
+  // Read zsh settings
+  const zsh = files["zsh.toml"];
+  if (zsh) {
+    const ohMyZsh = /oh-my-zsh\.sh/.test(zsh) && !/Oh My Zsh \(disabled\)/.test(zsh);
+    const autosuggestions = /zsh-autosuggestions\.zsh/.test(zsh) && !/disabled/.test(zsh.split('zsh-autosuggestions')[1]?.split('\n')[0] || '');
+    const syntaxHighlighting = /zsh-syntax-highlighting\.zsh/.test(zsh) && !/disabled/.test(zsh.split('zsh-syntax-highlighting')[1]?.split('\n')[0] || '');
+    const completions = /zsh-completions/.test(zsh) && !/disabled/.test(zsh.split('zsh-completions')[1]?.split('\n')[0] || '');
+    const fzf = /fzf --zsh/.test(zsh) && !/disabled/.test(zsh.split('fzf')[1]?.split('\n')[0] || '');
+    const zoxide = /zoxide init zsh/.test(zsh) && !/disabled/.test(zsh.split('zoxide')[1]?.split('\n')[0] || '');
+    const histfileMatch = /HISTFILE="([^"]+)"/.exec(zsh);
+    const histsizeMatch = /HISTSIZE=(\d+)/.exec(zsh);
+    const savehistMatch = /SAVEHIST=(\d+)/.exec(zsh);
+    const customAliasesMatch = /# Custom aliases\n([\s\S]*?)(?:\n# |\n$|$)/.exec(zsh);
+    next.style.zsh.ohMyZsh = ohMyZsh;
+    next.style.zsh.autosuggestions = autosuggestions;
+    next.style.zsh.syntaxHighlighting = syntaxHighlighting;
+    next.style.zsh.completions = completions;
+    next.style.zsh.fzf = fzf;
+    next.style.zsh.zoxide = zoxide;
+    if (histfileMatch) next.style.zsh.histfile = histfileMatch[1];
+    if (histsizeMatch) next.style.zsh.histsize = Number(histsizeMatch[1]);
+    if (savehistMatch) next.style.zsh.savehist = Number(savehistMatch[1]);
+    if (customAliasesMatch) next.style.zsh.customAliases = customAliasesMatch[1].trim();
+  }
+  // Read starship settings
+  const starship = files["starship.toml"];
+  if (starship) {
+    const format = /format\s*=\s*"([^"]+)"/.exec(starship);
+    const addNewline = /add_newline\s*=\s*(true|false)/.exec(starship);
+    const commandTimeout = /command_timeout\s*=\s*(\d+)/.exec(starship);
+    const successSymbol = /success_symbol\s*=\s*"([^"]+)"/.exec(starship);
+    const errorSymbol = /error_symbol\s*=\s*"([^"]+)"/.exec(starship);
+    const vicmdSymbol = /vicmd_symbol\s*=\s*"([^"]+)"/.exec(starship);
+    const truncationLength = /truncation_length\s*=\s*(\d+)/.exec(starship);
+    const truncationSymbol = /truncation_symbol\s*=\s*"([^"]+)"/.exec(starship);
+    const repoRootStyle = /repo_root_style\s*=\s*"([^"]+)"/.exec(starship);
+    const repoRootFormat = /repo_root_format\s*=\s*"([^"]+)"/.exec(starship);
+    const gitBranchFormat = /\[git_branch\][\s\S]*?format\s*=\s*"([^"]+)"/.exec(starship);
+    const gitBranchStyle = /\[git_branch\][\s\S]*?style\s*=\s*"([^"]+)"/.exec(starship);
+    const gitStatusFormat = /\[git_status\][\s\S]*?format\s*=\s*"([^"]+)"/.exec(starship);
+    const gitStatusStyle = /\[git_status\][\s\S]*?style\s*=\s*"([^"]+)"/.exec(starship);
+    const ahead = /ahead\s*=\s*"([^"]+)"/.exec(starship);
+    const diverged = /diverged\s*=\s*"([^"]+)"/.exec(starship);
+    const behind = /behind\s*=\s*"([^"]+)"/.exec(starship);
+    const conflicted = /conflicted\s*=\s*"([^"]+)"/.exec(starship);
+    const upToDate = /up_to_date\s*=\s*"([^"]+)"/.exec(starship);
+    const untracked = /untracked\s*=\s*"([^"]+)"/.exec(starship);
+    const modified = /modified\s*=\s*"([^"]+)"/.exec(starship);
+    const staged = /staged\s*=\s*"([^"]+)"/.exec(starship);
+    
+    if (format) next.style.starship.format = format[1];
+    if (addNewline) next.style.starship.addNewline = addNewline[1] === "true";
+    if (commandTimeout) next.style.starship.commandTimeout = Number(commandTimeout[1]);
+    if (successSymbol) next.style.starship.character.successSymbol = successSymbol[1];
+    if (errorSymbol) next.style.starship.character.errorSymbol = errorSymbol[1];
+    if (vicmdSymbol) next.style.starship.character.vicmdSymbol = vicmdSymbol[1];
+    if (truncationLength) next.style.starship.directory.truncationLength = Number(truncationLength[1]);
+    if (truncationSymbol) next.style.starship.directory.truncationSymbol = truncationSymbol[1];
+    if (repoRootStyle) next.style.starship.directory.repoRootStyle = repoRootStyle[1];
+    if (repoRootFormat) next.style.starship.directory.repoRootFormat = repoRootFormat[1];
+    if (gitBranchFormat) next.style.starship.gitBranch.format = gitBranchFormat[1];
+    if (gitBranchStyle) next.style.starship.gitBranch.style = gitBranchStyle[1];
+    if (gitStatusFormat) next.style.starship.gitStatus.format = gitStatusFormat[1];
+    if (gitStatusStyle) next.style.starship.gitStatus.style = gitStatusStyle[1];
+    if (ahead) next.style.starship.gitStatus.ahead = ahead[1];
+    if (diverged) next.style.starship.gitStatus.diverged = diverged[1];
+    if (behind) next.style.starship.gitStatus.behind = behind[1];
+    if (conflicted) next.style.starship.gitStatus.conflicted = conflicted[1];
+    if (upToDate) next.style.starship.gitStatus.upToDate = upToDate[1];
+    if (untracked) next.style.starship.gitStatus.untracked = untracked[1];
+    if (modified) next.style.starship.gitStatus.modified = modified[1];
+    if (staged) next.style.starship.gitStatus.staged = staged[1];
+  }
   return next;
 }
 
@@ -383,7 +458,7 @@ export async function readTheme(name: string): Promise<ReadThemeResult> {
     files: toggles,
   });
   const fileContents: Record<string, string | null> = {};
-  for (const file of ["shell.toml", "hyprland.lua", "alacritty.toml", "kitty.conf", "ghostty.conf"]) {
+  for (const file of ["shell.toml", "hyprland.lua", "alacritty.toml", "kitty.conf", "ghostty.conf", "zsh.toml", "starship.toml"]) {
     fileContents[file] = await readOptional(join(dir, file));
   }
   const project = readStyleFromFiles(base, fileContents);
