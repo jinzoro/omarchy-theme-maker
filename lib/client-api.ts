@@ -9,6 +9,10 @@ import type {
   SaveResponse,
   StateResponse,
   ValidateResponse,
+  CheckToolsResponse,
+  InstallToolResponse,
+  SetupIntegrationResponse,
+  InstallTemplatesResponse,
 } from "./client-types";
 
 async function send<T>(body: Record<string, unknown>): Promise<T> {
@@ -74,6 +78,10 @@ export const api = {
   }),
   saveDraft: (project: unknown) => send<{ ok: boolean }>({ action: "drafts.save", project }),
   deleteDraft: (name: string) => send<{ ok: boolean }>({ action: "drafts.delete", name }),
+  checkTools: () => send<CheckToolsResponse>({ action: "tools.check" }),
+  installTool: (tool: "zsh" | "starship") => send<InstallToolResponse>({ action: "tools.install", tool }),
+  setupIntegration: (tool: "zsh" | "starship") => send<SetupIntegrationResponse>({ action: "tools.setup", tool }),
+  installTemplates: () => send<InstallTemplatesResponse>({ action: "tools.install-templates" }),
 };
 
 /** URL for a saved theme's preview.png or wallpaper. */

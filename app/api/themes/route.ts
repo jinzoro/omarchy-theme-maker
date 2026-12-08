@@ -23,6 +23,7 @@ import {
 import { generateThemeFiles } from "@/lib/generate";
 import { normalizeProject } from "@/lib/project";
 import { validateFiles } from "@/lib/validate";
+import { checkTools, installTool, setupIntegration, installTemplates } from "@/lib/tools";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -160,6 +161,24 @@ export async function POST(request: Request) {
       case "drafts.delete": {
         await deleteDraft(stringField(body, "name"));
         return NextResponse.json({ ok: true });
+      }
+      case "tools.check": {
+        const result = await checkTools();
+        return NextResponse.json({ ok: true, ...result });
+      }
+      case "tools.install": {
+        const tool = stringField(body, "tool") as "zsh" | "starship";
+        const result = await installTool(tool);
+        return NextResponse.json(result, { status: result.ok ? 200 : 500 });
+      }
+      case "tools.setup": {
+        const tool = stringField(body, "tool") as "zsh" | "starship";
+        const result = await setupIntegration(tool);
+        return NextResponse.json(result, { status: result.ok ? 200 : 500 });
+      }
+      case "tools.install-templates": {
+        const result = await installTemplates();
+        return NextResponse.json(result, { status: result.ok ? 200 : 500 });
       }
       default:
         throw new ThemeMakerError(`Unknown action "${action}".`);

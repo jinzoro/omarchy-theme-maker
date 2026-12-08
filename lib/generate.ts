@@ -618,7 +618,27 @@ setopt HIST_IGNORE_DUPS HIST_IGNORE_SPACE SHARE_HISTORY
        HIST_REDUCE_BLANKS HIST_SAVE_NO_DUPS HIST_VERIFY
 `;
 
-  return `${header(project, "Zsh configuration with Oh My Zsh, plugins, and settings.")}${ohMyZsh}${plugins}${completions}${fzf}${zoxide}${history}${aliases}`;
+  // Theme colors for zsh syntax highlighting and autosuggestions
+  const themeColors = `
+# Theme colors for zsh plugins
+export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=${p.muted}"
+export ZSH_HIGHLIGHT_STYLES[comment]=fg=${p.dark_foreground}
+export ZSH_HIGHLIGHT_STYLES[command]=fg=${p.green},bold
+export ZSH_HIGHLIGHT_STYLES[alias]=fg=${p.cyan},bold
+export ZSH_HIGHLIGHT_STYLES[builtin]=fg=${p.green},bold
+export ZSH_HIGHLIGHT_STYLES[function]=fg=${p.green},bold
+export ZSH_HIGHLIGHT_STYLES[reserved-word]=fg=${p.magenta},bold
+export ZSH_HIGHLIGHT_STYLES[globbing]=fg=${p.yellow}
+export ZSH_HIGHLIGHT_STYLES[single-quoted-argument]=fg=${p.yellow}
+export ZSH_HIGHLIGHT_STYLES[double-quoted-argument]=fg=${p.yellow}
+export ZSH_HIGHLIGHT_STYLES[dollar-quoted-argument]=fg=${p.yellow}
+export ZSH_HIGHLIGHT_STYLES[rc-quote]=fg=${p.cyan}
+export ZSH_HIGHLIGHT_STYLES[dollar-double-quoted-argument]=fg=${p.cyan}
+export ZSH_HIGHLIGHT_STYLES[back-double-quoted-argument]=fg=${p.cyan}
+export ZSH_HIGHLIGHT_STYLES[back-dollar-quoted-argument]=fg=${p.cyan}
+`;
+
+  return `${header(project, "Zsh configuration with Oh My Zsh, plugins, and settings.")}${ohMyZsh}${plugins}${completions}${fzf}${zoxide}${history}${themeColors}${aliases}`;
 }
 
 export function starshipToml(project: Project): string {

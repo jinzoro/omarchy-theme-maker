@@ -9,10 +9,26 @@ export function StylePanel({
   project,
   fonts,
   onChange,
+  zshInstalled,
+  starshipInstalled,
+  onInstallZsh,
+  onInstallStarship,
+  onSetupZsh,
+  onSetupStarship,
+  onInstallTemplates,
+  checkingTools,
 }: {
   project: Project;
   fonts: FontList | null;
   onChange: ChangeProject;
+  zshInstalled: boolean;
+  starshipInstalled: boolean;
+  onInstallZsh: () => void;
+  onInstallStarship: () => void;
+  onSetupZsh: () => void;
+  onSetupStarship: () => void;
+  onInstallTemplates: () => void;
+  checkingTools: boolean;
 }) {
   const terminal = project.style.terminal;
   const shell = project.style.shell;
@@ -344,6 +360,37 @@ export function StylePanel({
           </div>
           <div className="card-actions">
             <span className={`badge ${project.files.zsh ? "ok" : ""}`}>{project.files.zsh ? "shipping" : "not shipped"}</span>
+            {!zshInstalled && !checkingTools && (
+              <button
+                type="button"
+                className="btn small"
+                onClick={onInstallZsh}
+                title="Install zsh and plugins (zsh-autosuggestions, zsh-syntax-highlighting, fzf, zoxide, zsh-completions)"
+              >
+                Install Zsh
+              </button>
+            )}
+            {zshInstalled && !checkingTools && (
+              <>
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={onSetupZsh}
+                  title="Configure ~/.zshrc to source theme colors on every shell start"
+                >
+                  Setup Integration
+                </button>
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={onInstallTemplates}
+                  title="Install theme templates for zsh and starship in ~/.config/omarchy/themed/"
+                >
+                  Install Templates
+                </button>
+              </>
+            )}
+            {checkingTools && <span className="badge">Checking…</span>}
           </div>
         </div>
         <div className="grid two">
@@ -443,6 +490,37 @@ export function StylePanel({
           </div>
           <div className="card-actions">
             <span className={`badge ${project.files.starship ? "ok" : ""}`}>{project.files.starship ? "shipping" : "not shipped"}</span>
+            {!starshipInstalled && !checkingTools && (
+              <button
+                type="button"
+                className="btn small"
+                onClick={onInstallStarship}
+                title="Install starship prompt"
+              >
+                Install Starship
+              </button>
+            )}
+            {starshipInstalled && !checkingTools && (
+              <>
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={onSetupStarship}
+                  title="Symlink theme's starship.toml to ~/.config/starship.toml"
+                >
+                  Setup Integration
+                </button>
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={onInstallTemplates}
+                  title="Install theme templates for zsh and starship in ~/.config/omarchy/themed/"
+                >
+                  Install Templates
+                </button>
+              </>
+            )}
+            {checkingTools && <span className="badge">Checking…</span>}
           </div>
         </div>
         <div className="grid two">

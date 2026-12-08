@@ -47,6 +47,9 @@ export default function Studio() {
   const [rendering, setRendering] = useState(false);
   const [png, setPng] = useState<string | null>(null);
   const [includeWallpapers, setIncludeWallpapers] = useState(true);
+  const [zshInstalled, setZshInstalled] = useState(false);
+  const [starshipInstalled, setStarshipInstalled] = useState(false);
+  const [checkingTools, setCheckingTools] = useState(false);
 
   const [ready, setReady] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -165,6 +168,15 @@ export default function Studio() {
             "omarchy-theme-set was not found on PATH. You can still design, validate and export themes.",
             "error",
           );
+        }
+        
+        // Check for zsh and starship
+        try {
+          const tools = await api.checkTools();
+          setZshInstalled(tools.zsh);
+          setStarshipInstalled(tools.starship);
+        } catch {
+          /* ignore */
         }
       } catch (error) {
         if (!cancelled) {
@@ -409,6 +421,88 @@ export default function Studio() {
     },
     [loadTheme, refreshState, toast],
   );
+
+  const checkZshStarship = useCallback(async () => {
+    setCheckingTools(true);
+    try {
+      const result = await api.checkTools();
+      if (result.ok) {
+        setZshInstalled(result.zsh);
+        setStarshipInstalled(result.starship);
+      }
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Could not check tools.", "error");
+    } finally {
+      setCheckingTools(false);
+    }
+  }, [toast]);
+
+  const installZsh = useCallback(async () => {
+    try {
+      const result = await api.installTool("zsh");
+      if (result.ok) {
+        setZshInstalled(true);
+        toast("Zsh and plugins installed successfully.", "ok");
+      } else {
+        toast(result.error ?? "Failed to install zsh.", "error");
+      }
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Could not install zsh.", "error");
+    }
+  }, [toast]);
+
+  const installStarship = useCallback(async () => {
+    try {
+      const result = await api.installTool("starship");
+      if (result.ok) {
+        setStarshipInstalled(true);
+        toast("Starship installed successfully.", "ok");
+      } else {
+        toast(result.error ?? "Failed to install starship.", "error");
+      }
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Could not install starship.", "error");
+    }
+  }, [toast]);
+
+  const setupZshIntegration = useCallback(async () => {
+    try {
+      const result = await api.setupIntegration("zsh");
+      if (result.ok) {
+        toast("Zsh theme integration configured. Restart your shell to apply.", "ok");
+      } else {
+        toast(result.error ?? "Failed to configure zsh integration.", "error");
+      }
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Could not configure zsh integration.", "error");
+    }
+  }, [toast]);
+
+  const setupStarshipIntegration = useCallback(async () => {
+    try {
+      const result = await api.setupIntegration("starship");
+      if (result.ok) {
+        toast("Starship theme integration configured. Restart your shell to apply.", "ok");
+      } else {
+        toast(result.error ?? "Failed to configure starship integration.", "error");
+      }
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Could not configure starship integration.", "error");
+    }
+  }, [toast]);
+
+  const installTemplates = useCallback(async () => {
+    try {
+      const result = await api.installTemplates();
+      if (result.ok) {
+        toast("Zsh and Starship templates installed. They'll be applied on next theme change.", "ok");
+      } else {
+        toast(result.error ?? "Failed to install templates.", "error");
+      }
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Could not install templates.", "error");
+    }
+  }, [toast]);
 
   const rename = useCallback(
     async (to: string) => {
@@ -712,7 +806,19 @@ export default function Studio() {
             />
           ) : null}
           {tab === "style" ? (
-            <StylePanel project={project} fonts={info?.fonts ?? null} onChange={change} />
+            <StylePanel
+              project={project}
+              fonts={info?.fonts ?? null}
+              onChange={change}
+              zshInstalled={zshInstalled}
+              starshipInstalled={starshipInstalled}
+              onInstallZsh={installZsh}
+              onInstallStarship={installStarship}
+              onSetupZsh={setupZshIntegration}
+              onSetupStarship={setupStarshipIntegration}
+              onInstallTemplates={installTemplates}
+              checkingTools={checkingTools}
+            />
           ) : null}
           {tab === "apps" ? <AppsPanel project={project} info={info} onChange={change} /> : null}
           {tab === "wallpapers" ? (

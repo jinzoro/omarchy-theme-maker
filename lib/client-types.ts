@@ -94,3 +94,25 @@ export interface DraftsResponse {
   drafts: DraftEntry[];
   error?: string;
 }
+
+export interface CheckToolsResponse {
+  ok: boolean;
+  zsh: boolean;
+  starship: boolean;
+  error?: string;
+}
+
+export interface InstallToolResponse {
+  ok: boolean;
+  error?: string;
+}
+
+export interface SetupIntegrationResponse {
+  ok: boolean;
+  error?: string;
+}
+
+export interface InstallTemplatesResponse {
+  ok: boolean;
+  error?: string;
+}
